@@ -205,7 +205,7 @@ function wireUI() {
 }
 async function start() {
   try {
-    [D, {valleys: V}] = await Promise.all([json('tatry/data.json'), json('tatry/valleys.json')]);
+    [D, {valleys: V}] = await Promise.all([json('tatry/data.json'), json('tatry/valleys.json?v=3')]);
     EXT = D.extent; W = EXT.W; H = EXT.H; STEP = EXT.step; NX = EXT.nx; NY = EXT.ny;
     const [hb, rb] = await Promise.all([bitmap('tatry/height.png'), bitmap('tatry/relief.jpg')]);
     const cv = document.createElement('canvas'); cv.width = NX; cv.height = NY;

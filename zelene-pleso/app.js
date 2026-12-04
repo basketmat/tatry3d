@@ -75,7 +75,7 @@ const din = s => { const th = s.len / 1000 / 4, tv = s.up / 300 + s.dn / 500; re
 /* ---------- scene ---------- */
 let renderer, scene, camera, controls, terrain, texRelief, texOrtho, texWinter, texSlope, slopeMesh, winterAppr, dirty = true;
 const routeObj = new Map(), mats = [];
-let trailsGroup, apprObjs = new Map(), sel = null;
+let trailsGroup, apprObjs = new Map(), descObjs = new Map(), sel = null, selD = null;
 
 function init(reliefBmp) {
   renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
@@ -175,6 +175,13 @@ function buildRoutes() {
     casing.renderOrder = 2; l.renderOrder = 3; scene.add(casing, l);
     apprObjs.set(a.id, {casing, l, a, st: stats(a.pts)});
   }
+  for (const d of R.descents || []) {
+    const pts = drape(d.pts, 3, 2);
+    const casing = mkLine(pts, lineMat({color: 0xffffff, linewidth: 6, opacity: .9, depthWrite: false}));
+    const l = mkLine(pts, lineMat({color: 0x14866d, linewidth: 3.4, dashed: true, dashSize: 3, gapSize: 5}));
+    casing.renderOrder = 2; l.renderOrder = 3; scene.add(casing, l);
+    descObjs.set(d.id, {casing, l, a: d, pts, st: stats(d.pts)});
+  }
   for (const r of R.routes) {
     const pts = drape(r.line, 2, 2.5);
     const casing = mkLine(pts, lineMat({color: 0xffffff, linewidth: 7, opacity: .95, depthWrite: false}));
@@ -190,8 +197,8 @@ const isWinterRoute = r => r.season?.includes('winter');
 function buildWinter() {
   winterAppr = new THREE.Group(); winterAppr.visible = false; scene.add(winterAppr);
   if (!WX) return;
-  for (const [id, w] of Object.entries(WX.approaches)) {
-    const o = apprObjs.get(id); if (!o) continue; o.w = [];
+  for (const [id, w] of [...Object.entries(WX.approaches), ...Object.entries(WX.descents || {})]) {
+    const o = apprObjs.get(id) || descObjs.get(id); if (!o) continue; o.w = [];
     for (const [c, pts] of w.segs) {
       const p3 = drape(pts, 3, 2);
       const casing = mkLine(p3, lineMat({color: 0xffffff, linewidth: 6.5, opacity: .95, depthWrite: false}));
@@ -231,12 +238,12 @@ async function setWinter(on) {
   document.documentElement.classList.toggle('winter', on);
   if (on) st.season = 'winter'; else if (st.season === 'winter') st.season = 'all';
   if (on !== vis.slope) await setSlope(on);
-  for (const o of apprObjs.values()) o.l.visible = o.casing.visible = !on;
+  for (const o of [...apprObjs.values(), ...descObjs.values()]) o.l.visible = o.casing.visible = !on;
   winterAppr.visible = on;
   applyMap(); renderSide(true);
 }
 const wxLine = id => {
-  const w = WX?.approaches[id]; if (!w || !vis.winter) return '';
+  const w = WX?.approaches[id] ?? WX?.descents?.[id]; if (!w || !vis.winter) return '';
   const [a, b, c] = w.len;
   return `<p class="note wx"><span class="sw" style="background:#c1121f"></span><b>${c} m</b> na stoku ≥30° · <span class="sw" style="background:#e8590c"></span><b>${b} m</b> pod stokami ≥30° · <span class="sw" style="background:#343a46"></span>${a} m poza nimi</p>`;
 };
@@ -368,8 +375,28 @@ function setSel(id) {
     o.l.material.linewidth = on ? 4.4 : 3.4;
     for (const s of o.w || []) { s.l.material.opacity = dim ? .25 : 1; s.casing.material.opacity = dim ? .2 : .95; s.l.material.linewidth = (s.c ? 4 : 3.2) + (on ? 1 : 0); }
   }
+  const rd = id && routeObj.get(id)?.r.descents;
+  for (const [did, o] of descObjs) {
+    const on = rd?.includes(did) || did === selD, dim = (id || selD) && !on, hot = did === selD;
+    o.l.material.opacity = dim ? .25 : 1; o.casing.material.opacity = dim ? .2 : .9;
+    o.l.material.linewidth = hot ? 5 : 3.4;
+    for (const s of o.w || []) { s.l.material.opacity = dim ? .25 : 1; s.casing.material.opacity = dim ? .2 : .95; s.l.material.linewidth = (s.c ? 4 : 3.2) + (hot ? 1 : 0); }
+  }
   dirty = true;
 }
+function showDescent(did) {
+  const o = descObjs.get(did); if (!o) return;
+  selD = did; setSel(sel);
+  const box = new THREE.Box3().setFromPoints(o.pts), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  const v = camera.position.clone().sub(controls.target); v.y = 0; v.normalize();
+  const dist = Math.max(sz.x, sz.z, sz.y * 1.5, 400) * 1.5 + 400;
+  fly(c, c.clone().addScaledVector(v, dist * .75).add(new THREE.Vector3(0, dist * .8, 0)));
+}
+const descBox = (o, full) => `<div class="box"><h3><span class="sw" style="background:repeating-linear-gradient(90deg,#14866d 0 3px,transparent 3px 7px)"></span>${esc(o.a.pl ? o.a.name : o.a.name)}</h3>
+  <p class="note" style="margin-top:0">${[o.a.grade, o.a.time, o.a.season?.includes('winter') ? 'lato i zima' : 'tylko latem'].filter(Boolean).map(esc).join(' · ')}</p>
+  ${full ? `<p>${esc(o.a.desc)}</p>` : ''}
+  <p class="note">${(o.st.len / 1000).toFixed(1)} km · ↓ ${Math.round(o.st.dn)} m · ↑ ${Math.round(o.st.up)} m · start ${Math.round(o.st.z0)} m</p>${wxLine(o.a.id)}
+  <div class="btnrow" style="margin-top:6px"><button class="btn o" data-d="${esc(o.a.id)}">Pokaż zejście</button></div></div>`;
 
 /* ---------- sidebar ---------- */
 const st = {season: 'all', wall: 'all'};
@@ -378,6 +405,7 @@ function badges(r) {
   return (r.grade ? `<span class="b">${esc(r.grade)}</span>` : '') + (r.wgrade ? `<span class="b win">zima ${esc(r.wgrade)}</span>` : '');
 }
 function renderSide(still) {
+  selD = null;
   const id = decodeURIComponent(location.hash.slice(1));
   if (id === 'o-danych') return renderAbout();
   const o = routeObj.get(id);
@@ -398,6 +426,7 @@ function renderSide(still) {
     <ul class="list">${list.map(([r, i]) => `<li class="${r.season?.includes('summer') ? '' : 'w'}"><button data-r="${esc(r.id)}"><span class="nm">${i + 1}. ${esc(r.name)}</span><span class="meta">${badges(r)}<span>${esc(r.wall)}</span></span></button></li>`).join('') || '<li>Brak dróg dla tego filtra.</li>'}</ul>
     <h2>Podejścia ze schroniska</h2>
     ${a0.map(o => `<div class="box"><h3><span class="sw" style="background:var(--appr)"></span>${esc(o.a.name)}</h3><p>${esc(o.a.desc)}</p><p class="note">${o.a.time ? 'Przewodnik: <b>' + esc(o.a.time) + '</b> · ' : ''}${(o.st.len / 1000).toFixed(1)} km · ↑ ${Math.round(o.st.up)} m · DIN ${fmtT(din(o.st))}</p>${wxLine(o.a.id)}</div>`).join('')}
+    ${descObjs.size ? `<h2>Zejścia z Małego Kežmarskiego</h2>${[...descObjs.values()].map(o => descBox(o, true)).join('')}` : ''}
     <p class="note">Linie dróg są narysowane schematycznie na modelu lidar na podstawie opisów i topo ze źródeł podanych przy każdej drodze. To pomoc w orientacji, nie topo: przed wyjściem sprawdź przewodnik.</p>`;
   side.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
     const k = b.dataset.s;
@@ -407,6 +436,7 @@ function renderSide(still) {
   });
   side.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { st.wall = b.dataset.w; renderSide(); });
   side.querySelectorAll('[data-r]').forEach(b => b.onclick = () => location.hash = b.dataset.r);
+  side.querySelectorAll('[data-d]').forEach(b => b.onclick = () => showDescent(b.dataset.d));
   dirty = true;
 }
 function renderRoute(o, still) {
@@ -428,12 +458,14 @@ function renderRoute(o, still) {
     ${vis.winter && !isWinterRoute(r) ? `<div class="box wbox"><h3>Zimą</h3><p>Źródła nie podają zimowych przejść tej drogi.</p></div>` : ''}
     ${r.startDesc ? `<div class="box"><h3><span class="sw" style="background:var(--route)"></span>Start drogi</h3><p>${esc(r.startDesc)}</p></div>` : ''}
     ${r.descent ? `<div class="box"><h3>Zejście</h3><p>${esc(r.descent)}</p></div>` : ''}
+    ${r.descents?.length ? `<h2>Zejścia na mapie</h2>${r.descents.map(d => descObjs.get(d)).filter(Boolean).map(o => descBox(o, false)).join('')}` : ''}
     ${r.src?.length ? `<h2>Źródła</h2><div class="src">${r.src.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/, ''))}</a>`).join('')}</div>` : ''}
     <p class="note">Linia drogi to schemat narysowany na modelu lidar na podstawie opisów, nie ślad GPS. Sprawdź topo przed wyjściem.</p>`;
   $('bk').onclick = () => { history.pushState('', '', location.pathname + location.search); renderSide(); home(); };
-  $('show').onclick = () => focusRoute(r.id);
+  $('show').onclick = () => { selD = null; setSel(r.id); focusRoute(r.id); };
+  side.querySelectorAll('[data-d]').forEach(b => b.onclick = () => showDescent(b.dataset.d));
   $('gpx').onclick = async () => {
-    try { await navigator.clipboard.writeText(gpx(r, a?.a)); $('gpxmsg').textContent = 'GPX skopiowany do schowka.'; }
+    try { await navigator.clipboard.writeText(gpx(r, a?.a, (r.descents || []).map(d => descObjs.get(d)?.a).filter(Boolean))); $('gpxmsg').textContent = 'GPX skopiowany do schowka.'; }
     catch { $('gpxmsg').textContent = 'Przeglądarka nie pozwoliła skopiować.'; }
   };
   if (!still) focusRoute(r.id);
@@ -444,6 +476,7 @@ function renderAbout() {
   <p><b>Teren:</b> DMR 5.0, lotniczy skaning laserowy Słowacji, siatka 1 m (ÚGKK SR, usługa INSPIRE WCS). Obszar 5,8 × 5,5 km. Siatka 3D co 5 m, cieniowanie liczone z pełnego 1 m. Usługa podaje wysokości elipsoidalne (ETRS89), więc model obniżono o 42,4 m. Po tej poprawce 14 szczytów zgadza się z wysokościami oficjalnymi z dokładnością do kilku metrów.</p>
   <p><b>Ortofotomapa:</b> ZBGIS Ortofotomozaika SR (ÚGKK SR), ok. 1,4 m/piksel.</p>
   <p><b>Szlaki, szczyty, przełęcze, stawy:</b> OpenStreetMap (ODbL). Ścieżki poza szlakami pochodzą z OSM; w TANAP-ie poza szlakami mogą się poruszać tylko wspinacze zgodnie z regulaminem parku.</p>
+  <p><b>Zejścia z Małego Kežmarskiego:</b> trzy warianty z tatry.nfo.sk, drytooling.pl, summitpost i pl.wikipedii. Narysowane po ścieżkach z OSM (część obrysowana przez maperów z lidaru), odcinek z Huncovského sedla do kotła odtworzony z modelu terenu. Linia Nemeckého rebríka zaczyna się na Ušatym sedle, nie na szczycie: to zejście dla zespołów kończących drogę na Drabinie.</p>
   <p><b>Drogi:</b> opisy z tatry.nfo.sk, miropeto.sk, drytooling.pl i innych źródeł podanych przy drodze. Linie i miejsca startu narysowane ręcznie na modelu lidar, więc są przybliżone.</p>
   <p><b>Warstwa zimowa:</b> tekstura śniegu liczona z lidaru (śnieg nie utrzymuje się powyżej ok. 55° nachylenia, więc tam widać skałę; las świerkowy z ortofotomapy). Nachylenie stoków liczone z lidaru wygładzonego do ok. 3 m, w klasach 30–35°, 35–40°, 40–45° i powyżej 45°.</p>
   <p><b>Ekspozycja lawinowa podejść:</b> co 10 m sprawdzam, czy ścieżka biegnie po stoku ≥30° (w promieniu ok. 10 m) albo leży w zasięgu stoków ≥30°, które spływają w jej stronę i są widoczne pod kątem α ≥ 22° (prosty model kąta alfa, bez grzbietów zasłaniających ścieżkę). To geometria terenu, nie ocena zagrożenia: nie zna śniegu, wiatru ani pogody. Decyzję podejmuj na podstawie komunikatu lawinowego i warunków na miejscu.</p>
@@ -451,10 +484,10 @@ function renderAbout() {
   $('bk').onclick = () => { history.pushState('', '', location.pathname + location.search); renderSide(); };
 }
 function route() { renderSide(); if (!location.hash) home(); }
-function gpx(r, a) {
+function gpx(r, a, ds = []) {
   const pt = (x, y) => { const ll = toLL(x, y); return `<trkpt lat="${ll[1].toFixed(6)}" lon="${ll[0].toFixed(6)}"><ele>${hAt(x, y).toFixed(1)}</ele></trkpt>`; };
   const seg = (n, pts) => `<trk><name>${esc(n)}</name><trkseg>${pts.map(p => pt(...p)).join('')}</trkseg></trk>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="tatry3d" xmlns="http://www.topografix.com/GPX/1/1">${a ? seg('Podejście: ' + a.name, a.pts) : ''}${seg(r.name, r.line)}</gpx>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="tatry3d" xmlns="http://www.topografix.com/GPX/1/1">${a ? seg('Podejście: ' + a.name, a.pts) : ''}${seg(r.name, r.line)}${ds.map(d => seg('Zejście: ' + d.name, d.pts)).join('')}</gpx>`;
 }
 // UTM 34N (EPSG:3046) -> WGS84, enough for GPX
 function toLL(x, y) {
@@ -499,7 +532,7 @@ function wireUI() {
 }
 async function start() {
 try {
-  [OSM, R, WX] = await Promise.all([json('osm.json'), json('routes.json'), json('winter.json').catch(e => (console.error(e), null))]);
+  [OSM, R, WX] = await Promise.all([json('osm.json'), json('routes.json?v=3'), json('winter.json?v=3').catch(e => (console.error(e), null))]);
   EXT = OSM.extent; W = EXT.W; H = EXT.H; STEP = EXT.step; NX = EXT.nx; NY = EXT.ny;
   const [hb, rb] = await Promise.all([bitmap('height.png'), bitmap('relief.jpg')]);
   const cv = document.createElement('canvas'); cv.width = NX; cv.height = NY;

@@ -142,8 +142,8 @@ def exposure(x, y):
     return 1 if hit.sum() >= 3 else 0     # at least ~3 cells (a real release area, not one step)
 
 R = json.load(open(f"{SITE}/routes.json"))
-out = {"alpha": 22, "approaches": {}}
-for a in R["approaches"]:
+out = {"alpha": 22, "approaches": {}, "descents": {}}
+for kind, a in [("approaches", a) for a in R["approaches"]] + [("descents", d) for d in R.get("descents", [])]:
     pts = a["pts"]; dens = []
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         n = max(1, math.ceil(math.hypot(x1 - x0, y1 - y0) / 10))
@@ -169,6 +169,6 @@ for a in R["approaches"]:
             segs.append([int(c[i]), [[round(x, 1), round(y, 1)] for x, y in seg]])
             lens[int(c[i])] += sum(math.dist(p, q) for p, q in zip(seg, seg[1:]))
         i = j + 1
-    out["approaches"][a["id"]] = {"segs": segs, "len": [round(v) for v in lens]}
+    out[kind][a["id"]] = {"segs": segs, "len": [round(v) for v in lens]}
     print(a["id"], [round(v) for v in lens])
 json.dump(out, open(f"{SITE}/winter.json", "w"), separators=(",", ":"))
