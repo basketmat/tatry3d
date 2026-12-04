@@ -3,23 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tatry 3D</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..700;1,62..125,400..600&display=swap">
+<title>Steep3D – Tatry</title>
+<link rel="icon" type="image/svg+xml" href="../brand/favicon.svg">
 <style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(../lib/fonts/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(../lib/fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /*
 VOICE: quiet, exact, like a well-printed climbing topo; the terrain is the hero.
 IDEA: the whole range as a plaster model on a table; one valley marked, opened in detail.
 COLOUR and TYPE: paper white and graphite; route blue for the valley marker. Archivo.
 LAYOUT: sheet left (380px), model fills the rest; on phones the model on top, sheet below.
 */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#141516);--ink:light-dark(#141414,#ececea);--mute:light-dark(#6b6b68,#9d9d98);
---line:light-dark(#e4e3df,#2b2c2e);--soft:light-dark(#f4f3ef,#1d1f21);--sky1:light-dark(#dfe6ea,#1c2126);--sky2:light-dark(#f7f8f7,#2a2f34);
+:root{color-scheme:light;
+--bg:#fff;--ink:#0a0a0a;--mute:#767676;
+--line:#e9e9e9;--soft:#f6f6f6;--sky1:#e4e8ea;--sky2:#f8f8f8;
 --route:#1f5bd8;--sel:#0b3aa8}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 button{font:inherit;color:inherit}
 a{color:inherit}
 header{height:52px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line)}
@@ -31,21 +32,21 @@ aside{border-right:1px solid var(--line);overflow:auto;padding:18px 18px 40px}
 h1{font-size:28px;line-height:1.1;margin:2px 0 4px;letter-spacing:-.015em}
 h2{font-size:15px;margin:22px 0 8px}
 .lead{color:var(--mute);margin:0 0 14px}
-.card{border:1px solid var(--line);border-left:3px solid var(--route);border-radius:0 10px 10px 0;padding:12px 14px;margin:0 0 10px}
+.card{border:1px solid var(--line);border-left:3px solid #0a0a0a;border-radius:0;padding:12px 14px;margin:0 0 10px}
 .card h3{margin:0;font-size:17px}
 .card .pl{color:var(--mute);font-size:14px;margin:0 0 6px}
 .card p{margin:6px 0}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}
-.b{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;font-size:13px;font-weight:600;white-space:nowrap}
+.b{display:inline-block;border:1px solid var(--line);border-radius:0;padding:0 6px;font-size:13px;font-weight:600;white-space:nowrap}
 .btnrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;font-weight:600;text-decoration:none}
+.btn{display:inline-flex;align-items:center;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:0;min-height:40px;padding:0 14px;cursor:pointer;font-weight:600;text-decoration:none}
 .btn.o{background:none;color:var(--ink)}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 .stage{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2) 70%)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lab{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;line-height:1;will-change:transform}
-.lab .t{position:absolute;left:0;bottom:7px;transform:translateX(-50%);display:inline-block;background:rgba(255,255,255,.92);color:#151515;padding:4px 6px;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.18);font-weight:600}
+.lab .t{position:absolute;left:0;bottom:7px;transform:translateX(-50%);display:inline-block;background:rgba(255,255,255,.92);color:#151515;padding:4px 6px;border-radius:0;box-shadow:0 1px 2px rgba(0,0,0,.18);font-weight:600}
 .lab .t small{font-weight:400;color:#666;margin-left:4px;font-size:12px}
 .lab.p2 .t{background:none;box-shadow:none;padding:0;bottom:5px;color:#222;font-weight:500;font-size:12px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
 .lab.p2 .t small{color:#444}
@@ -53,19 +54,19 @@ h2{font-size:15px;margin:22px 0 8px}
 .lab.town .t{bottom:auto;top:0;transform:translate(-50%,-50%);background:none;box-shadow:none;padding:0;color:#3d3a35;font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .lab.lake .t{bottom:auto;top:0;transform:translate(-50%,-50%);background:none;box-shadow:none;color:#255a78;font-style:italic;font-weight:500;font-size:12px;padding:0;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .lab.valley{pointer-events:auto;cursor:pointer;z-index:2}
-.lab.valley::before{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--route);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.lab.valley::after{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:2px solid var(--route);animation:ping 2.2s ease-out infinite}
-.lab.valley .t{bottom:14px;background:var(--route);color:#fff;font-size:14px;padding:6px 9px}
-.lab.valley .t small{color:#d6e2ff}
-.lab.valley:hover .t,.lab.valley.hot .t{background:var(--sel)}
+.lab.valley::before{content:"";position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:#0a0a0a;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.lab.valley::after{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:2px solid #0a0a0a;animation:ping 2.2s ease-out infinite}
+.lab.valley .t{bottom:14px;background:#0a0a0a;color:#fff;font-size:14px;font-weight:600;padding:7px 10px}
+.lab.valley .t small{color:#bbb}
+.lab.valley:hover .t,.lab.valley.hot .t{background:#c0392b}
 @keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
-.ctrl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.ctrl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:0;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .ctrl button{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .ctrl button+button{border-top:1px solid var(--line)}
 .ctrl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.attr{position:absolute;left:10px;bottom:10px;font-size:12px;color:#444;background:rgba(255,255,255,.8);padding:2px 7px;border-radius:4px;max-width:calc(100% - 20px)}
+.attr{position:absolute;left:10px;bottom:10px;font-size:12px;color:#444;background:rgba(255,255,255,.8);padding:2px 7px;border-radius:0;max-width:calc(100% - 20px)}
 .load{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--mute)}
-.load .bar{width:220px;height:3px;background:var(--line);margin-top:8px;border-radius:2px;overflow:hidden}
+.load .bar{width:220px;height:3px;background:var(--line);margin-top:8px;border-radius:0;overflow:hidden}
 .load .bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
 .err{color:#b42318}
 :focus-visible{outline:2px solid var(--route);outline-offset:2px}
@@ -77,18 +78,24 @@ h2{font-size:15px;margin:22px 0 8px}
   .sub{display:none}
 }
 @media(prefers-reduced-motion:reduce){.lab.valley::after{animation:none;display:none}.load .bar i{transition:none}}
+
+/* Steep3D look (site/app/app.css): Inter, black on white, hairlines, square corners, small lowercase labels */
+.logo{font:600 17px/1 Inter,system-ui,sans-serif;letter-spacing:.01em}.logo:hover{color:#c0392b}
+.sub{font-size:13px;letter-spacing:.14em;text-transform:lowercase}.sub a{text-decoration:none}.sub a:hover{color:#c0392b}
+h2,.btn,.hbtn,.back,.legend summary,.count{text-transform:lowercase}
+h2{font-size:12px;letter-spacing:.14em;color:var(--mute);font-weight:600}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <header>
-  <a class="logo" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 20 9 7l4 6 3-4 6 11z"/></svg>tatry3d</a>
-  <div class="sub">Tatry · mapa 3D dróg wspinaczkowych</div>
+  <a class="logo" href="../">Steep3D</a>
+  <div class="sub">tatry</div>
 </header>
 <main>
   <aside id="side">
     <h1>Tatry</h1>
-    <p class="lead">Model 3D całych Tatr, polskiej i słowackiej strony. Doliny opracowane w szczegółach są oznaczone na mapie niebieską kropką: kliknij, żeby otworzyć model z lidaru z drogami i podejściami.</p>
+    <p class="lead">Model 3D całych Tatr, polskiej i słowackiej strony. Doliny opracowane w szczegółach są oznaczone na mapie czarnym przyciskiem: kliknij, żeby otworzyć model z lidaru z drogami i podejściami.</p>
     <h2>Doliny w szczegółach</h2>
     <div id="valleys"></div>
     <p class="note">Kolejne doliny w przygotowaniu.</p>

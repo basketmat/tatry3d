@@ -140,7 +140,7 @@ function skirt() {
     v.push(...A, A[0], base, A[2], ...B, ...B, A[0], base, A[2], B[0], base, B[2]);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-  const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light';
+  const dark = false;
   return new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: dark ? 0x3a3b3d : 0xcfcbc2, side: THREE.DoubleSide}));
 }
 function lineMat(o) { const m = new LineMaterial(Object.assign({worldUnits: false, transparent: true}, o)); mats.push(m); return m; }
