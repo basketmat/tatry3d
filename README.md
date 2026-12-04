@@ -1,10 +1,14 @@
-# tatry3d · Dolina Zeleného plesa
+# tatry3d
 
-Model 3D doliny Zielonego Stawu Kieżmarskiego (Tatry Wysokie) z lidaru 1 m, z drogami wspinaczkowymi, podejściami od Chaty pri Zelenom plese i warstwą zimową (nachylenie stoków, ekspozycja lawinowa podejść).
+Mapa 3D Tatr z dolinami opracowanymi w szczegółach.
 
-Strona statyczna: `index.html` + `app.js` (Three.js z jsDelivr). Dodaj `?zima` do adresu, żeby otworzyć od razu warstwę zimową.
+- `index.html`: przegląd całych Tatr (Copernicus DEM GLO-30, przewyższenie ×1,4) z kropkami dolin; lista dolin w `tatry/valleys.json`.
+- `zelene-pleso/`: Dolina Zeleného plesa z lidaru 1 m: drogi wspinaczkowe, podejścia od Chaty pri Zelenom plese, warstwa zimowa (nachylenie stoków, ekspozycja lawinowa podejść). Dodaj `?zima` do adresu, żeby otworzyć od razu zimę.
+
+Strona statyczna (Three.js z jsDelivr).
 
 ## Dane
+- Przegląd Tatr: Copernicus DEM GLO-30 © DLR e.V. 2010–2014 i © Airbus Defence and Space GmbH 2014–2018, udostępnione w ramach programu Copernicus przez UE i ESA
 - Lidar DMR 5.0 i ortofotomapa: © ÚGKK SR, CC BY 4.0 (wysokości obniżone o 42,4 m z elipsoidalnych do n.p.m.)
 - Szlaki, szczyty, stawy: © OpenStreetMap contributors, ODbL
 - Drogi: opisy z tatry.nfo.sk, drytooling.pl, miropeto.sk i innych źródeł podanych przy każdej drodze; linie są schematyczne

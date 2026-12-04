@@ -3,98 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tatry 3D · Zelené pleso</title>
+<title>Tatry 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..700;1,62..125,400..600&display=swap">
 <style>
 /*
 VOICE: quiet, exact, like a well-printed climbing topo; the terrain is the hero.
-IDEA: a lidar plaster model of one valley on a table, with a topo sheet beside it.
-PICTURE: the 3D slab of Dolina Zeleného plesa, route lines drawn on its walls.
-COLOUR and TYPE: paper white and graphite; route blue, approach orange, trail colours as marked on the ground. Archivo (narrow for map labels).
-LAYOUT: topo sheet left (380px), model fills the rest; on phones the model on top, sheet below.
+IDEA: the whole range as a plaster model on a table; one valley marked, opened in detail.
+COLOUR and TYPE: paper white and graphite; route blue for the valley marker. Archivo.
+LAYOUT: sheet left (380px), model fills the rest; on phones the model on top, sheet below.
 */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#141516);--ink:light-dark(#141414,#ececea);--mute:light-dark(#6b6b68,#9d9d98);
 --line:light-dark(#e4e3df,#2b2c2e);--soft:light-dark(#f4f3ef,#1d1f21);--sky1:light-dark(#dfe6ea,#1c2126);--sky2:light-dark(#f7f8f7,#2a2f34);
---route:#1f5bd8;--appr:#e8590c;--sel:#0b3aa8}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--route:#1f5bd8;--sel:#0b3aa8}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;font-stretch:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit}
 a{color:inherit}
 header{height:52px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line)}
-.logo{font-weight:700;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.logo{text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .logo svg{width:20px;height:20px}
 .sub{color:var(--mute);font-size:14px;border-left:1px solid var(--line);padding-left:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hbtn{margin-left:auto;border:1px solid var(--line);background:none;border-radius:8px;height:36px;padding:0 12px;cursor:pointer}
 main{display:grid;grid-template-columns:380px minmax(0,1fr);height:calc(100% - 52px)}
 aside{border-right:1px solid var(--line);overflow:auto;padding:18px 18px 40px}
-h1{font-size:28px;line-height:1.1;margin:2px 0 4px;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:28px;line-height:1.1;margin:2px 0 4px;letter-spacing:-.015em}
 h2{font-size:15px;margin:22px 0 8px}
 .lead{color:var(--mute);margin:0 0 14px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:36px;padding:4px 11px;cursor:pointer;font-size:14px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.count{margin:14px 0 6px;font-size:14px;color:var(--mute)}.count b{color:var(--route)}
-.list{list-style:none;margin:0;padding:0}
-.list li{border-left:3px solid var(--line);margin:0 0 6px}
-.list li.w{border-left-color:#7aa0e6}
-.list button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 10px;cursor:pointer;border-radius:0 8px 8px 0}
-.list button:hover,.list button:focus-visible{background:var(--soft);outline:none}
-.list .nm{font-weight:600;display:block}
-.list .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;align-items:center;color:var(--mute);font-size:13px}
-.b{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;background:var(--bg)}
-.b.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.b.win{border-color:#7aa0e6;color:light-dark(#1d4aa8,#a9c4ff)}
-.back{background:none;border:0;padding:6px 0;cursor:pointer;color:var(--mute);font-size:14px}
-.stats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:12px}
-.stats div{padding:8px 0;border-bottom:1px solid var(--line)}
-.stats dt{font-size:13px;color:var(--mute)}.stats dd{margin:0;font-weight:600}
-.box{background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:14px}
-.box h3{margin:0 0 4px;font-size:15px;display:flex;gap:8px;align-items:center}
-.box p{margin:4px 0}
-.sw{width:22px;height:4px;border-radius:2px;display:inline-block;flex:none}
-.note{font-size:13px;color:var(--mute);margin-top:10px}
-.src a{display:block;font-size:14px;word-break:break-all;margin:3px 0}
+.card{border:1px solid var(--line);border-left:3px solid var(--route);border-radius:0 10px 10px 0;padding:12px 14px;margin:0 0 10px}
+.card h3{margin:0;font-size:17px}
+.card .pl{color:var(--mute);font-size:14px;margin:0 0 6px}
+.card p{margin:6px 0}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}
+.b{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;font-size:13px;font-weight:600;white-space:nowrap}
 .btnrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;font-weight:600}
+.btn{display:inline-flex;align-items:center;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;font-weight:600;text-decoration:none}
 .btn.o{background:none;color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
 .stage{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2) 70%)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.lab{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;line-height:1;transform-origin:0 0;will-change:transform}
+.lab{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;line-height:1;will-change:transform}
 .lab .t{position:absolute;left:0;bottom:7px;transform:translateX(-50%);display:inline-block;background:rgba(255,255,255,.92);color:#151515;padding:4px 6px;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.18);font-weight:600}
 .lab .t small{font-weight:400;color:#666;margin-left:4px;font-size:12px}
 .lab.p2 .t{background:none;box-shadow:none;padding:0;bottom:5px;color:#222;font-weight:500;font-size:12px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
 .lab.p2 .t small{color:#444}
 .lab.dot::before{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#1b1b1b;border:1.5px solid #fff}
-.lab.hut .t{background:#151515;color:#fff}.lab.hut .t small{color:#bbb}
+.lab.town .t{bottom:auto;top:0;transform:translate(-50%,-50%);background:none;box-shadow:none;padding:0;color:#3d3a35;font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .lab.lake .t{bottom:auto;top:0;transform:translate(-50%,-50%);background:none;box-shadow:none;color:#255a78;font-style:italic;font-weight:500;font-size:12px;padding:0;text-shadow:0 0 3px #fff,0 0 3px #fff}
-.lab.start .t{background:var(--route);color:#fff;font-size:12px;padding:3px 6px}
-.lab.start.on .t{background:var(--sel)}
-.lab.sel .t{outline:2px solid var(--route)}
+.lab.valley{pointer-events:auto;cursor:pointer;z-index:2}
+.lab.valley::before{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--route);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.lab.valley::after{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:2px solid var(--route);animation:ping 2.2s ease-out infinite}
+.lab.valley .t{bottom:14px;background:var(--route);color:#fff;font-size:14px;padding:6px 9px}
+.lab.valley .t small{color:#d6e2ff}
+.lab.valley:hover .t,.lab.valley.hot .t{background:var(--sel)}
+@keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
 .ctrl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .ctrl button{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .ctrl button+button{border-top:1px solid var(--line)}
-.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ctrl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.legend{position:absolute;right:12px;bottom:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;font-size:13px;max-width:260px}
-.legend summary{cursor:pointer;padding:9px 12px;list-style:none}
-.legend ul{list-style:none;margin:0;padding:0 12px 10px}
-.legend li{display:flex;gap:8px;align-items:center;margin:4px 0}
-.attr{position:absolute;left:10px;bottom:10px;font-size:12px;color:#444;background:rgba(255,255,255,.8);padding:2px 7px;border-radius:4px;max-width:calc(100% - 150px)}
+.attr{position:absolute;left:10px;bottom:10px;font-size:12px;color:#444;background:rgba(255,255,255,.8);padding:2px 7px;border-radius:4px;max-width:calc(100% - 20px)}
 .load{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--mute)}
 .load .bar{width:220px;height:3px;background:var(--line);margin-top:8px;border-radius:2px;overflow:hidden}
 .load .bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
 .err{color:#b42318}
-.box.wbox{background:light-dark(#e9f0fa,#18212c)}
-.wx{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.wx .sw{width:14px}
-html.winter .stage{background:linear-gradient(180deg,light-dark(#cfdce8,#18202a),light-dark(#f3f6f9,#262d36) 70%)}
-.legend .wi,.legend .sl{display:none}
-html.winter .legend .wi,html.slopes .legend .sl{display:flex}
-html.winter .legend .su{display:none}
 :focus-visible{outline:2px solid var(--route);outline-offset:2px}
 @media(max-width:860px){
   body{overflow:auto}
@@ -103,50 +76,35 @@ html.winter .legend .su{display:none}
   aside{border-right:0;overflow:visible}
   .sub{display:none}
 }
-@media(prefers-reduced-motion:reduce){.load .bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){.lab.valley::after{animation:none;display:none}.load .bar i{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <header>
-  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 20 9 7l4 6 3-4 6 11z"/></svg>tatry3d</div>
-  <div class="sub">Dolina Zeleného plesa · Kežmarský štít</div>
-  <button class="hbtn" id="aboutBtn" aria-expanded="false">O danych</button>
+  <a class="logo" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 20 9 7l4 6 3-4 6 11z"/></svg>tatry3d</a>
+  <div class="sub">Tatry · mapa 3D dróg wspinaczkowych</div>
 </header>
 <main>
-  <aside id="side" aria-live="polite">
-    <h1>Dolina Zeleného plesa</h1>
-    <p class="lead">Wczytuję model terenu…</p>
+  <aside id="side">
+    <h1>Tatry</h1>
+    <p class="lead">Model 3D całych Tatr, polskiej i słowackiej strony. Doliny opracowane w szczegółach są oznaczone na mapie niebieską kropką: kliknij, żeby otworzyć model z lidaru z drogami i podejściami.</p>
+    <h2>Doliny w szczegółach</h2>
+    <div id="valleys"></div>
+    <p class="note">Kolejne doliny w przygotowaniu.</p>
+    <p class="note">Teren przeglądowy: Copernicus DEM GLO-30, siatka 30 m, wysokości przewyższone 1,4 raza (modele dolin są w skali 1:1). © DLR e.V. 2010–2014 i © Airbus Defence and Space GmbH 2014–2018, udostępnione w ramach programu Copernicus przez Unię Europejską i ESA. Szczyty, miejscowości, stawy i granica: © OpenStreetMap (ODbL).</p>
   </aside>
-  <section class="stage" id="stage" aria-label="Widok 3D terenu. Przeciągnij, żeby obrócić; prawym przyciskiem lub dwoma palcami przesuń; kółkiem lub szczypnięciem przybliż.">
+  <section class="stage" id="stage" aria-label="Widok 3D Tatr. Przeciągnij, żeby obrócić; prawym przyciskiem lub dwoma palcami przesuń; kółkiem lub szczypnięciem przybliż.">
     <canvas id="c"></canvas>
     <div class="labels" id="labels"></div>
-    <div class="load" id="load"><div>Pobieram lidar i ortofotomapę <span id="lp">0 MB</span><div class="bar"><i id="lb"></i></div></div></div>
+    <div class="load" id="load"><div>Wczytuję model Tatr <span id="lp">0 MB</span><div class="bar"><i id="lb"></i></div></div></div>
     <div class="ctrl" role="toolbar" aria-label="Sterowanie mapą">
       <button id="zin" title="Przybliż" aria-label="Przybliż"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <button id="zout" title="Oddal" aria-label="Oddal"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
       <button id="north" title="Północ do góry" aria-label="Północ do góry"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 5 3 8h-6z" fill="currentColor"/></svg></button>
       <button id="reset" title="Widok startowy" aria-label="Widok startowy"><svg viewBox="0 0 24 24"><path d="M3 19 9 8l4 6 3-4 5 9z"/></svg></button>
-      <button id="look" title="Ortofotomapa" aria-label="Ortofotomapa" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m4 16 5-5 4 4 3-3 4 4"/></svg></button>
-      <button id="winter" title="Warstwa zimowa" aria-label="Warstwa zimowa" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg></button>
-      <button id="slope" title="Nachylenie stoków (teren lawinowy)" aria-label="Nachylenie stoków" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 20h18L3 6z"/><path d="M8 20a5 5 0 0 0-1.6-3.8"/></svg></button>
-      <button id="trails" title="Szlaki i ścieżki" aria-label="Szlaki i ścieżki" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 20c4-2 3-6 7-8s6-1 9-8" stroke-dasharray="3 3"/></svg></button>
     </div>
-    <details class="legend"><summary>Legenda</summary><ul>
-      <li><span class="sw" style="background:var(--route);height:5px"></span>Droga wspinaczkowa (schemat)</li>
-      <li class="su"><span class="sw" style="background:repeating-linear-gradient(90deg,var(--appr) 0 6px,transparent 6px 9px)"></span>Podejście ze schroniska</li>
-      <li class="wi"><span class="sw" style="background:#c1121f"></span>Podejście po stoku ≥30°</li>
-      <li class="wi"><span class="sw" style="background:#e8590c"></span>Podejście pod stokami ≥30° (zasięg α 22°)</li>
-      <li class="wi"><span class="sw" style="background:repeating-linear-gradient(90deg,#343a46 0 6px,transparent 6px 9px)"></span>Podejście poza zasięgiem stoków ≥30°</li>
-      <li class="sl"><span class="sw" style="background:#f2d62e"></span>30–35°</li>
-      <li class="sl"><span class="sw" style="background:#f08a24"></span>35–40°</li>
-      <li class="sl"><span class="sw" style="background:#e0322a"></span>40–45°</li>
-      <li class="sl"><span class="sw" style="background:#8e3ab8"></span>powyżej 45°</li>
-      <li><span class="sw" style="background:#d6211f"></span><span class="sw" style="background:#1f5fd6;margin-left:-4px"></span><span class="sw" style="background:#1d9a3a;margin-left:-4px"></span><span class="sw" style="background:#e9b500;margin-left:-4px"></span>Szlaki znakowane</li>
-      <li><span class="sw" style="background:repeating-linear-gradient(90deg,#4a4540 0 4px,transparent 4px 7px)"></span>Ścieżki nieznakowane (OSM)</li>
-      <li><span class="sw" style="background:repeating-linear-gradient(90deg,#8a5a3c 0 2px,transparent 2px 5px)"></span>Ścieżki poza szlakiem, wstęp ograniczony</li>
-    </ul></details>
-    <div class="attr">Lidar DMR 5.0 i ortofoto © ÚGKK SR (CC BY 4.0) · © OpenStreetMap</div>
+    <div class="attr">Teren: Copernicus DEM GLO-30 (© DLR, © Airbus DS; UE/ESA) · © OpenStreetMap</div>
   </section>
 </main>
 <script type="module" src="app.js"></script>
